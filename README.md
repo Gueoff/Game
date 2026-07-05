@@ -1,56 +1,73 @@
-# Welcome to your Expo app 👋
+# Compteur de points 🃏
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App mobile (et web) pour compter les points des jeux de société entre amis, sans papier ni calcul mental. Chaque jeu embarque ses propres règles de score ; les parties sont sauvegardées sur l'appareil et reprennent là où on s'était arrêté.
 
-## Get started
+## Jeux disponibles
 
-1. Install dependencies
+| Jeu | Règles de score |
+| --- | --- |
+| **Papayoo** | 3 à 8 joueurs · 250 points par manche (le dé désigne le Papayoo) · le moins de points gagne |
+| **Belote** | 2 équipes · 162 points par donne, contrat à 82, dedans, capot (252), belote-rebelote (+20) · première équipe à 501 ou 1000 points |
+| **Tarot** | Bientôt disponible |
 
-   ```bash
-   npm install
-   ```
+## Lancer le projet
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Prérequis : Node 20+, puis :
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### iOS (simulateur)
 
-### Other setup steps
+```bash
+npm run ios
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Démarre le serveur de dev, installe Expo Go sur le simulateur et y ouvre l'app. Nécessite Xcode et un simulateur iOS.
 
-## Learn more
+### Android (émulateur)
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm run android
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Même chose sur un émulateur Android (nécessite Android Studio, ou un appareil branché avec le débogage USB).
 
-## Join the community
+### Web
 
-Join our community of developers creating universal apps.
+```bash
+npm run web
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Ouvre l'app dans le navigateur.
+
+### Appareil physique
+
+```bash
+npm run start
+```
+
+Puis scanner le QR code avec l'app [Expo Go](https://expo.dev/go) (même réseau Wi-Fi que la machine).
+
+## Qualité
+
+```bash
+npm run lint        # ESLint
+npx tsc --noEmit    # Typecheck
+```
+
+## Architecture
+
+```
+src/
+├── app/         # Écrans (expo-router, file-based routing) : un dossier par jeu
+├── components/  # UI partagée (kit ui/, composants par jeu)
+├── domain/      # Règles pures des jeux (types, constantes, calcul des scores)
+├── stores/      # Persistance des parties (zustand-repository + AsyncStorage)
+└── theme/       # Design tokens restyle (couleurs clair/sombre, typo, espacements)
+```
+
+Stack : [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/) · expo-router (les saisies de manche s'ouvrent en bottom sheet `formSheet`) · [@shopify/restyle](https://github.com/Shopify/restyle) pour le thème · [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/) pour les animations (podium, parallax, swipe).
+
+Pour ajouter un jeu : créer son domaine dans `src/domain/`, son store dans `src/stores/`, ses écrans dans `src/app/<jeu>/`, puis le référencer dans `src/constants/games.ts`.
