@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:github.com)",
+      "Bash(npx create-expo-app@latest . --yes)",
+      "Bash(mv /Users/geoffreydesbrosses/sites/game/.claude /private/tmp/claude-501/-Users-geoffreydesbrosses-sites-game/dc7f5d8d-b051-4f81-92f6-613b48f0f87e/scratchpad/.claude-backup)",
+      "Bash(npx create-expo-app@latest /Users/geoffreydesbrosses/sites/game --yes)"
+    ]
+  }
+}
