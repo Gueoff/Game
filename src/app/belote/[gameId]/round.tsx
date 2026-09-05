@@ -10,9 +10,11 @@ import { HStack, Pressable, ScrollView, Text, TextInput, View, VStack } from '@/
 import {
   BELOTE_ROUND_TOTAL,
   BeloteRound,
-  isRoundCapot,
+  capotScore,
+  isRoundCapotByDefense,
   isRoundLost,
   opponentTeamId,
+  roundCapotTeamId,
   roundScores,
 } from '@/domain/belote';
 import { CardSuit, SUIT_META } from '@/domain/cards';
@@ -59,6 +61,11 @@ export default function BeloteRoundScreen() {
         }
       : { taker: '', defender: '' },
   );
+  // Le capot est explicite : la défense peut prendre un pli sans point, le
+  // preneur peut donc atteindre 162 sans avoir fait tous les plis.
+  const [capotTeamId, setCapotTeamId] = useState<string | null>(
+    editedRound ? (roundCapotTeamId(editedRound) ?? null) : null,
+  );
   const [beloteTeamId, setBeloteTeamId] = useState<string | null>(
     editedRound?.beloteTeamId ?? null,
   );
@@ -90,6 +97,29 @@ export default function BeloteRoundScreen() {
     });
   };
 
+  /** Saisie manuelle : le capot ne tient plus, seuls les raccourcis le posent. */
+  const editPoints = (edit: (text: string) => void) => (text: string) => {
+    setCapotTeamId(null);
+    edit(text);
+  };
+
+  /** Capot : tous les plis pour une équipe, donc tous les points de cartes. */
+  const selectCapot = (teamId: string) => {
+    setCapotTeamId(teamId);
+    editTakerPoints(String(teamId === takerTeamId ? BELOTE_ROUND_TOTAL : 0));
+  };
+
+  const selectInside = () => {
+    setCapotTeamId(null);
+    editTakerPoints('0');
+  };
+
+  /** Changer de preneur invalide le capot posé : il visait l'équipe d'avant. */
+  const selectTaker = (teamId: string) => {
+    setTakerTeamId(teamId);
+    setCapotTeamId(null);
+  };
+
   const suitMeta = suit ? SUIT_META[suit] : null;
 
   const previewRound: BeloteRound | null =
@@ -99,6 +129,7 @@ export default function BeloteRoundScreen() {
           suit,
           takerTeamId,
           takerPoints,
+          capotTeamId,
           beloteTeamId: beloteTeamId ?? undefined,
         }
       : null;
@@ -106,10 +137,12 @@ export default function BeloteRoundScreen() {
   const preview = previewRound ? roundScores(game, previewRound) : null;
 
   const previewStatus = previewRound
-    ? isRoundLost(previewRound)
-      ? 'Dedans !'
-      : isRoundCapot(previewRound)
-        ? 'Capot !'
+    ? capotTeamId
+      ? isRoundCapotByDefense(previewRound)
+        ? 'Capot pour la défense !'
+        : 'Capot !'
+      : isRoundLost(previewRound)
+        ? 'Dedans !'
         : 'Contrat passé'
     : null;
 
@@ -147,6 +180,34 @@ export default function BeloteRoundScreen() {
     >
       <Text variant="button" color={selected ? 'accent' : 'textSecondary'} numberOfLines={1}>
         {name}
+      </Text>
+    </Pressable>
+  );
+
+  /** Raccourci de saisie (capot / dedans), grisé tant que l'équipe est inconnue. */
+  const shortcutChip = (
+    label: string,
+    selected: boolean,
+    onPress: () => void,
+    isDisabled: boolean,
+  ) => (
+    <Pressable
+      key={label}
+      flex={1}
+      alignItems="center"
+      paddingVertical="sm"
+      paddingHorizontal="xxs"
+      borderRadius="full"
+      overflow="hidden"
+      borderWidth={2}
+      backgroundColor={selected ? 'backgroundSelected' : 'background'}
+      borderColor={selected ? 'accent' : 'transparent'}
+      opacity={isDisabled ? 0.4 : 1}
+      disabled={isDisabled}
+      onPress={onPress}
+    >
+      <Text variant="button" color={selected ? 'accent' : 'textSecondary'} numberOfLines={1}>
+        {label}
       </Text>
     </Pressable>
   );
@@ -217,7 +278,7 @@ export default function BeloteRoundScreen() {
           <HStack gap="xs">
             {game.teams.map((team) =>
               teamChip(team.id, team.name, takerTeamId === team.id, () =>
-                setTakerTeamId(team.id),
+                selectTaker(team.id),
               ),
             )}
           </HStack>
@@ -244,35 +305,42 @@ export default function BeloteRoundScreen() {
               <Text flex={1} fontWeight="600" numberOfLines={1}>
                 {takerTeam?.name ?? 'Preneur'}
               </Text>
-              {pointsInput(pointsText.taker, editTakerPoints)}
+              {pointsInput(pointsText.taker, editPoints(editTakerPoints))}
             </HStack>
             <HStack alignItems="center" gap="sm">
               <Text flex={1} fontWeight="600" numberOfLines={1}>
                 {defenderTeam?.name ?? 'Défense'}
               </Text>
-              {pointsInput(pointsText.defender, editDefenderPoints)}
+              {pointsInput(pointsText.defender, editPoints(editDefenderPoints))}
             </HStack>
 
             <View height={1} backgroundColor="backgroundSelected" />
 
             <HStack gap="xs">
-              <Button
-                flex={1}
-                title="Capot"
-                variant="secondary"
-                onPress={() => editTakerPoints(String(BELOTE_ROUND_TOTAL))}
-              />
-              <Button
-                flex={1}
-                title="Dedans"
-                variant="secondary"
-                onPress={() => editTakerPoints('0')}
-              />
+              {shortcutChip(
+                'Capot preneur',
+                capotTeamId !== null && capotTeamId === takerTeamId,
+                () => takerTeamId && selectCapot(takerTeamId),
+                takerTeamId === null,
+              )}
+              {shortcutChip(
+                'Capot défense',
+                capotTeamId !== null && capotTeamId === defenderTeam?.id,
+                () => defenderTeam && selectCapot(defenderTeam.id),
+                defenderTeam === null,
+              )}
+              {shortcutChip(
+                'Dedans',
+                capotTeamId === null && takerPoints === 0,
+                selectInside,
+                false,
+              )}
             </HStack>
           </Card>
           <Text variant="small" color="textSecondary">
             Points des cartes + 10 de der ({BELOTE_ROUND_TOTAL} au total). Le preneur doit en
-            faire au moins 82.
+            faire au moins 82. Une équipe qui remporte les 8 plis fait capot et marque{' '}
+            {capotScore(game)} points.
           </Text>
         </VStack>
 
@@ -292,7 +360,11 @@ export default function BeloteRoundScreen() {
           <Card gap="xxs" alignItems="center" paddingVertical="sm">
             <Text
               variant="smallBold"
-              color={previewStatus === 'Dedans !' ? 'warning' : 'success'}
+              color={
+                previewStatus === 'Dedans !' || previewStatus === 'Capot pour la défense !'
+                  ? 'warning'
+                  : 'success'
+              }
             >
               {previewStatus}
             </Text>

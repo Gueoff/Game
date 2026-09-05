@@ -18,7 +18,12 @@ import {
   TextInput,
   VStack,
 } from '@/components/ui';
-import { BELOTE_TARGET_SCORES, createBeloteGame } from '@/domain/belote';
+import {
+  BELOTE_CAPOT_DEFAULT,
+  BELOTE_CAPOT_SCORES,
+  BELOTE_TARGET_SCORES,
+  createBeloteGame,
+} from '@/domain/belote';
 import { useBeloteStore } from '@/stores/belote.store';
 import { resolveFontFamily, useTheme } from '@/theme';
 
@@ -31,6 +36,7 @@ export default function NewBeloteGameScreen() {
   const addOne = useBeloteStore((state) => state.addOne);
   const [names, setNames] = useState<[string, string]>(['', '']);
   const [targetScore, setTargetScore] = useState<number>(BELOTE_TARGET_SCORES[0]);
+  const [capotScore, setCapotScore] = useState<number>(BELOTE_CAPOT_DEFAULT);
   const inputRefs = useRef<(RNTextInput | null)[]>([]);
 
   const setName = (index: number, value: string) => {
@@ -41,10 +47,48 @@ export default function NewBeloteGameScreen() {
     const game = createBeloteGame(
       [names[0].trim() || DEFAULT_TEAM_NAMES[0], names[1].trim() || DEFAULT_TEAM_NAMES[1]],
       targetScore,
+      capotScore,
     );
     addOne(game);
     router.replace(`/belote/${game.id}`);
   };
+
+  /** Un réglage de partie : son libellé et ses valeurs en pastilles. */
+  const scorePicker = (
+    label: string,
+    scores: readonly number[],
+    value: number,
+    onChange: (score: number) => void,
+  ) => (
+    <VStack gap="xs">
+      <Text variant="smallBold" color="textSecondary">
+        {label}
+      </Text>
+      <HStack gap="xs">
+        {scores.map((score) => {
+          const isSelected = value === score;
+          return (
+            <Pressable
+              key={score}
+              flex={1}
+              alignItems="center"
+              paddingVertical="sm"
+              borderRadius="full"
+              overflow="hidden"
+              borderWidth={2}
+              backgroundColor={isSelected ? 'backgroundSelected' : 'backgroundElement'}
+              borderColor={isSelected ? 'accent' : 'transparent'}
+              onPress={() => onChange(score)}
+            >
+              <Text variant="button" color={isSelected ? 'accent' : 'textSecondary'}>
+                {score} points
+              </Text>
+            </Pressable>
+          );
+        })}
+      </HStack>
+    </VStack>
+  );
 
   return (
     <Screen edges={['top']}>
@@ -93,33 +137,14 @@ export default function NewBeloteGameScreen() {
             ))}
           </VStack>
 
+          {scorePicker('Objectif', BELOTE_TARGET_SCORES, targetScore, setTargetScore)}
+
           <VStack gap="xs">
-            <Text variant="smallBold" color="textSecondary">
-              Objectif
+            {scorePicker('Capot (les 8 plis)', BELOTE_CAPOT_SCORES, capotScore, setCapotScore)}
+            <Text variant="small" color="textSecondary">
+              L&apos;équipe qui remporte tous les plis marque ce forfait à la place des points
+              de cartes.
             </Text>
-            <HStack gap="xs">
-              {BELOTE_TARGET_SCORES.map((score) => {
-                const isSelected = targetScore === score;
-                return (
-                  <Pressable
-                    key={score}
-                    flex={1}
-                    alignItems="center"
-                    paddingVertical="sm"
-                    borderRadius="full"
-                    overflow="hidden"
-                    borderWidth={2}
-                    backgroundColor={isSelected ? 'backgroundSelected' : 'backgroundElement'}
-                    borderColor={isSelected ? 'accent' : 'transparent'}
-                    onPress={() => setTargetScore(score)}
-                  >
-                    <Text variant="button" color={isSelected ? 'accent' : 'textSecondary'}>
-                      {score} points
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </HStack>
           </VStack>
 
           <Button title="Commencer la partie" onPress={start} />

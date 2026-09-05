@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/card';
@@ -6,6 +7,7 @@ import { SheetHeader } from '@/components/screen-header';
 import { HStack, ScrollView, Text, View, VStack } from '@/components/ui';
 import {
   BELOTE_BONUS,
+  BELOTE_CAPOT_DEFAULT,
   BELOTE_CARDS_TOTAL,
   BELOTE_CONTRACT_MIN,
   BELOTE_DER_POINTS,
@@ -15,7 +17,9 @@ import {
   BELOTE_TRUMP_SUIT_TOTAL,
   BELOTE_TRUMP_VALUES,
   BeloteCardValue,
+  capotScore,
 } from '@/domain/belote';
+import { useBeloteStore } from '@/stores/belote.store';
 import { useTheme } from '@/theme';
 
 /** La même enseigne dans les deux tableaux : seule sa qualité d'atout change la valeur. */
@@ -90,6 +94,9 @@ const RECAP_ROWS = [
 export default function BeloteCardValuesScreen() {
   const { spacing } = useTheme();
   const insets = useSafeAreaInsets();
+  const { gameId } = useLocalSearchParams<{ gameId: string }>();
+  const game = useBeloteStore((state) => state.itemById(gameId));
+  const capot = game ? capotScore(game) : BELOTE_CAPOT_DEFAULT;
 
   return (
     <>
@@ -141,7 +148,8 @@ export default function BeloteCardValuesScreen() {
           <Text variant="small" color="textSecondary">
             Belote-rebelote (roi + dame d&apos;atout) : +{BELOTE_BONUS} points imprenables, en plus
             des {BELOTE_ROUND_TOTAL}. Le preneur doit réaliser au moins {BELOTE_CONTRACT_MIN} points
-            pour passer son contrat.
+            pour passer son contrat. Capot (les 8 plis pour une équipe) : {capot} points
+            au lieu des points de cartes.
           </Text>
         </VStack>
       </ScrollView>

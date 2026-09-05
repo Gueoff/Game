@@ -31,6 +31,7 @@ import { icons } from '@/constants/icons';
 import {
   BeloteRound,
   isRoundCapot,
+  isRoundCapotByDefense,
   isRoundLost,
   roundScores,
   winningTeam,
@@ -136,7 +137,9 @@ export default function BeloteGameScreen() {
     const taker = game.teams.find((team) => team.id === round.takerTeamId);
     const scores = roundScores(game, round);
     const isCapot = isRoundCapot(round);
-    const isLost = isRoundLost(round);
+    const isCapotByDefense = isCapot && isRoundCapotByDefense(round);
+    // Un capot de la défense met aussi le preneur dedans : un seul badge suffit.
+    const isLost = !isCapot && isRoundLost(round);
     const beloteTeam = game.teams.find((team) => team.id === round.beloteTeamId);
 
     return (
@@ -192,8 +195,8 @@ export default function BeloteGameScreen() {
                   </Text>
                 )}
                 {isCapot && (
-                  <Text variant="smallBold" color="success">
-                    Capot
+                  <Text variant="smallBold" color={isCapotByDefense ? 'warning' : 'success'}>
+                    {isCapotByDefense ? 'Capot défense' : 'Capot'}
                   </Text>
                 )}
               </HStack>
