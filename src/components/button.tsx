@@ -27,7 +27,8 @@ export function Button({ title, variant = 'primary', disabled, ...rest }: Props)
       rippleColor={variant === 'primary' ? 'accentPressed' : 'backgroundSelected'}
       {...rest}
     >
-      <Text variant="button" color={TEXT_COLORS[variant]}>
+      {/* textAlign : un libellé qui passe sur deux lignes reste centré. */}
+      <Text variant="button" textAlign="center" color={TEXT_COLORS[variant]}>
         {title}
       </Text>
     </Pressable>

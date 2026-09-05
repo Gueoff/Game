@@ -33,7 +33,9 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  // Même image et même fond que le splash natif (cf. `expo-splash-screen` dans
+  // app.json) : le passage de l'un à l'autre doit être invisible.
+  const image = <Image style={styles.image} source={require('@/assets/images/splash-icon.png')} />;
 
   return animate ? (
     <Animated.View
@@ -128,8 +130,9 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   image: {
-    width: 76,
-    height: 71,
+    // `imageWidth` du splash natif : l'image est carrée, donc 160 × 160.
+    width: 160,
+    height: 160,
   },
   background: {
     borderRadius: 40,
@@ -140,7 +143,7 @@ const styles = StyleSheet.create({
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#208AEF',
+    backgroundColor: '#7B5BE6',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,

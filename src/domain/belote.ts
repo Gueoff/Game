@@ -3,12 +3,12 @@
  *
  * Rappel des règles : 2 équipes de 2 joueurs. À chaque manche (donne), une
  * équipe « prend » en choisissant l'atout. Les cartes valent 152 points +
- * 10 de der, soit 162 points distribués par manche. L'équipe preneuse doit
- * faire au moins 82 points pour passer ; sinon elle est « dedans » et la
- * défense marque les 162 points. Une équipe qui fait tous les plis marque
- * 252 points (capot). La belote-rebelote (roi + dame d'atout) rapporte
- * 20 points imprenables. La première équipe à l'objectif (501 ou 1000
- * points) gagne.
+ * 10 de der, soit 162 points distribués par manche — et 162 points est donc
+ * le maximum qu'une équipe peut marquer sur une manche. L'équipe preneuse
+ * doit faire au moins 82 points pour passer ; sinon elle est « dedans » et la
+ * défense marque les 162 points. Capot (tous les plis pour le preneur) = les
+ * 162 points. La belote-rebelote (roi + dame d'atout) rapporte 20 points
+ * imprenables. La première équipe à l'objectif (501 ou 1000 points) gagne.
  */
 
 import { CardSuit } from './cards';
@@ -17,9 +17,52 @@ import { createId } from './create-id';
 export const BELOTE_ROUND_TOTAL = 162;
 /** Seuil pour passer : au moins la moitié des points (82). À 81-81 (litige), le preneur est compté dedans. */
 export const BELOTE_CONTRACT_MIN = 82;
-export const BELOTE_CAPOT_POINTS = 252;
 export const BELOTE_BONUS = 20;
 export const BELOTE_TARGET_SCORES = [501, 1000] as const;
+/** Points du dernier pli (« 10 de der »), en plus des 152 points de cartes. */
+export const BELOTE_DER_POINTS = 10;
+
+export interface BeloteCardValue {
+  /** Nom de la carte. */
+  name: string;
+  /** Abréviation affichée dans la pastille. */
+  short: string;
+  points: number;
+}
+
+/** Cartes de l'enseigne d'atout, de la plus forte à la plus faible. */
+export const BELOTE_TRUMP_VALUES: BeloteCardValue[] = [
+  { name: 'Valet', short: 'V', points: 20 },
+  { name: 'Neuf', short: '9', points: 14 },
+  { name: 'As', short: 'A', points: 11 },
+  { name: 'Dix', short: '10', points: 10 },
+  { name: 'Roi', short: 'R', points: 4 },
+  { name: 'Dame', short: 'D', points: 3 },
+  { name: 'Huit', short: '8', points: 0 },
+  { name: 'Sept', short: '7', points: 0 },
+];
+
+/** Cartes des trois autres enseignes, de la plus forte à la plus faible. */
+export const BELOTE_PLAIN_VALUES: BeloteCardValue[] = [
+  { name: 'As', short: 'A', points: 11 },
+  { name: 'Dix', short: '10', points: 10 },
+  { name: 'Roi', short: 'R', points: 4 },
+  { name: 'Dame', short: 'D', points: 3 },
+  { name: 'Valet', short: 'V', points: 2 },
+  { name: 'Neuf', short: '9', points: 0 },
+  { name: 'Huit', short: '8', points: 0 },
+  { name: 'Sept', short: '7', points: 0 },
+];
+
+const sumPoints = (values: BeloteCardValue[]) =>
+  values.reduce((total, value) => total + value.points, 0);
+
+/** 62 points dans l'enseigne d'atout. */
+export const BELOTE_TRUMP_SUIT_TOTAL = sumPoints(BELOTE_TRUMP_VALUES);
+/** 30 points dans chacune des trois autres enseignes. */
+export const BELOTE_PLAIN_SUIT_TOTAL = sumPoints(BELOTE_PLAIN_VALUES);
+/** 62 + 3 × 30 = 152 points de cartes ; + 10 de der = 162 points par manche. */
+export const BELOTE_CARDS_TOTAL = BELOTE_TRUMP_SUIT_TOTAL + 3 * BELOTE_PLAIN_SUIT_TOTAL;
 
 export interface BeloteTeam {
   id: string;
@@ -69,38 +112,25 @@ export function isRoundLost(round: BeloteRound): boolean {
   return round.takerPoints < BELOTE_CONTRACT_MIN;
 }
 
-/** L'une des équipes a-t-elle fait tous les plis ? */
+/** Le preneur a-t-il fait tous les plis (capot) ? */
 export function isRoundCapot(round: BeloteRound): boolean {
-  return round.takerPoints === 0 || round.takerPoints === BELOTE_ROUND_TOTAL;
+  return round.takerPoints === BELOTE_ROUND_TOTAL;
 }
 
 /**
  * Points marqués par chaque équipe pour une manche :
- * - capot (tous les plis) : 252 points pour l'équipe qui les a faits ;
  * - preneur dedans (< 82) : 0 pour le preneur, 162 pour la défense ;
- * - sinon chaque équipe marque ses points bruts ;
+ * - sinon chaque équipe marque ses points bruts (162 pour le preneur en cas
+ *   de capot, puisqu'il a ramassé toutes les cartes) ;
  * - la belote-rebelote ajoute 20 points à son détenteur dans tous les cas.
  */
 export function roundScores(game: BeloteGame, round: BeloteRound): Record<string, number> {
   const defenderTeamId = opponentTeamId(game, round.takerTeamId);
   const takerRaw = round.takerPoints;
 
-  let taker: number;
-  let defender: number;
-
-  if (takerRaw === BELOTE_ROUND_TOTAL) {
-    taker = BELOTE_CAPOT_POINTS;
-    defender = 0;
-  } else if (takerRaw === 0) {
-    taker = 0;
-    defender = BELOTE_CAPOT_POINTS;
-  } else if (takerRaw < BELOTE_CONTRACT_MIN) {
-    taker = 0;
-    defender = BELOTE_ROUND_TOTAL;
-  } else {
-    taker = takerRaw;
-    defender = BELOTE_ROUND_TOTAL - takerRaw;
-  }
+  const isLost = takerRaw < BELOTE_CONTRACT_MIN;
+  const taker = isLost ? 0 : takerRaw;
+  const defender = isLost ? BELOTE_ROUND_TOTAL : BELOTE_ROUND_TOTAL - takerRaw;
 
   const scores: Record<string, number> = {
     [round.takerTeamId]: taker,

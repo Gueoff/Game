@@ -45,12 +45,27 @@ export function ScreenHeader({ title, rightAction, ...boxProps }: ScreenHeaderPr
   );
 }
 
-/** Header des modales formSheet : titre + bouton de fermeture. */
+/**
+ * Header des modales formSheet : titre + bouton de fermeture.
+ *
+ * Doit être le PREMIER enfant direct de l'écran, suivi du ScrollView :
+ * react-native-screens cherche le ScrollView parmi les enfants directs du
+ * sheet pour lui donner la hauteur du détent (le sheet n'est pas contraint en
+ * bas côté Yoga). `collapsable={false}` empêche RN d'aplatir cette vue, sinon
+ * sa hauteur n'est pas déduite de la zone scrollable.
+ */
 export function SheetHeader({ title }: { title: string }) {
   const router = useRouter();
 
   return (
-    <HStack alignItems="center" gap="sm" paddingHorizontal="ms" paddingTop="ms" paddingBottom="xs">
+    <HStack
+      collapsable={false}
+      alignItems="center"
+      gap="sm"
+      paddingHorizontal="ms"
+      paddingTop="ms"
+      paddingBottom="xs"
+    >
       <Text variant="heading" flex={1} numberOfLines={1}>
         {title}
       </Text>

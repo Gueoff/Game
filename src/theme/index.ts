@@ -71,6 +71,8 @@ const palette = {
   redBgLight: '#FEEBEC',
   redBgDark: '#3B1219',
   suitRed: '#D92D3E',
+  felt: '#1A6B4C',
+  feltMuted: 'rgba(255, 255, 255, 0.72)',
   green: '#2E9E5B',
   orange: '#E8930C',
   ink: '#1C2024',
@@ -94,10 +96,15 @@ export const lightTheme = createTheme({
     dangerPressed: palette.redDark,
     success: palette.green,
     warning: palette.orange,
-    // Le dé reste blanc quel que soit le thème.
+    // Le dé et les cartes restent blancs quel que soit le thème, sur un tapis vert.
     dieFace: palette.white,
     dieBorder: palette.gray300,
     diePlaceholder: palette.gray400,
+    cardFace: palette.white,
+    cardBorder: palette.gray300,
+    felt: palette.felt,
+    feltForeground: palette.white,
+    feltMuted: palette.feltMuted,
     suitRed: palette.suitRed,
     suitDark: palette.ink,
     // Fond des pastilles d'enseigne noire (pendant de dangerBg pour les rouges).

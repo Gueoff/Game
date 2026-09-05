@@ -87,6 +87,15 @@ export default function RootLayout() {
                 sheetCornerRadius: 24,
               }}
             />
+            <Stack.Screen
+              name="belote/[gameId]/card-values"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: [0.85, 1],
+                sheetGrabberVisible: true,
+                sheetCornerRadius: 24,
+              }}
+            />
           </Stack>
         </ThemeProvider>
       </RestyleThemeProvider>

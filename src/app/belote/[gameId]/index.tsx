@@ -135,8 +135,8 @@ export default function BeloteGameScreen() {
     const isRed = meta.tint === 'red';
     const taker = game.teams.find((team) => team.id === round.takerTeamId);
     const scores = roundScores(game, round);
-    const capot = isRoundCapot(round);
-    const lost = isRoundLost(round);
+    const isCapot = isRoundCapot(round);
+    const isLost = isRoundLost(round);
     const beloteTeam = game.teams.find((team) => team.id === round.beloteTeamId);
 
     return (
@@ -186,14 +186,14 @@ export default function BeloteGameScreen() {
                     Prise {taker?.name} · atout {meta.label.toLowerCase()}
                   </Text>
                 </VStack>
-                {capot && (
-                  <Text variant="smallBold" color="success">
-                    Capot
-                  </Text>
-                )}
-                {!capot && lost && (
+                {isLost && (
                   <Text variant="smallBold" color="warning">
                     Dedans
+                  </Text>
+                )}
+                {isCapot && (
+                  <Text variant="smallBold" color="success">
+                    Capot
                   </Text>
                 )}
               </HStack>
@@ -313,7 +313,20 @@ export default function BeloteGameScreen() {
   ) : null;
 
   const actions = (
-    <Button title="Nouvelle manche" onPress={() => router.push(`/belote/${game.id}/round`)} />
+    <HStack gap="xs">
+      <Button
+        flex={1}
+        title="Barème"
+        variant="secondary"
+        backgroundColor="backgroundSelected"
+        onPress={() => router.push(`/belote/${game.id}/card-values`)}
+      />
+      <Button
+        flex={1}
+        title="Nouvelle manche"
+        onPress={() => router.push(`/belote/${game.id}/round`)}
+      />
+    </HStack>
   );
 
   return (

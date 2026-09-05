@@ -1,0 +1,130 @@
+<!doctype html>
+<!--
+  Source de l'icône de l'app : un cœur (le même tracé que l'icône Belote de
+  l'app, Font Awesome `faHeart`) sur le violet de l'accent.
+  Le hash de l'URL choisit la variante (#full, #background, #foreground,
+  #monochrome, #splash).
+
+  Régénérer les PNG dans assets/images (macOS, Chrome installé) :
+
+    CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    cd assets/icon-source
+    shot() { "$CHROME" --headless=new --disable-gpu --hide-scrollbars \
+      --window-size=1024,1024 $3 --screenshot="../images/$2" "file://$PWD/icon.html#$1"; }
+    shot full icon.png
+    shot background android-icon-background.png
+    shot foreground android-icon-foreground.png --default-background-color=00000000
+    shot monochrome android-icon-monochrome.png --default-background-color=00000000
+    shot splash splash-icon.png --default-background-color=00000000
+    sips -Z 192 ../images/icon.png --out ../images/favicon.png
+
+  icon.png doit rester opaque (exigence iOS) ; les autres variantes sont
+  transparentes.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --purple-light: #9B7DFF;
+    --purple: #7B5BE6;
+    --purple-dark: #6547C8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1024px; height: 1024px; overflow: hidden; }
+  body { background: transparent; }
+
+  .canvas { position: relative; width: 1024px; height: 1024px; overflow: hidden; }
+
+  .bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.28), transparent 58%),
+      linear-gradient(158deg, var(--purple-light) 0%, var(--purple) 48%, var(--purple-dark) 100%);
+  }
+
+  .mark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fold { display: none; }
+  .mark svg {
+    width: 620px;
+    height: auto;
+    /* Léger aplomb optique : le cœur paraît haut s'il est centré au pixel. */
+    margin-top: 18px;
+    filter: drop-shadow(0 26px 44px rgba(26, 12, 52, 0.34));
+  }
+
+  /* Variantes : pilotées par le hash de l'URL. */
+  body[data-variant="background"] .mark { display: none; }
+
+  body[data-variant="foreground"] .bg { display: none; }
+  body[data-variant="foreground"] .mark svg {
+    width: 484px;           /* tient dans la zone sûre d'Android (66 %) */
+    filter: none;           /* Android applique sa propre élévation */
+  }
+
+  body[data-variant="monochrome"] .bg { display: none; }
+  body[data-variant="monochrome"] .mark svg { width: 484px; filter: none; }
+  body[data-variant="monochrome"] .fill-gradient stop { stop-color: #fff; }
+  /* Seul l'alpha compte : le pli n'y apporte rien. Le sélecteur porte deux
+     attributs pour l'emporter sur la règle de palette, déclarée plus bas. */
+  body[data-variant="monochrome"][data-palette] .fold { display: none; }
+
+  body[data-variant="splash"] .bg { display: none; }
+  body[data-variant="splash"] .mark svg { width: 700px; }
+
+  /* Palette retenue : crème sur violet avec pli diagonal (`fold`, par défaut).
+     Alternative gardée sous la main : `?p=cream` (rouge carte sur crème),
+     et `?p=purple` pour le cœur sans pli. */
+  body[data-palette="cream"] .bg {
+    background:
+      radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.55), transparent 60%),
+      linear-gradient(158deg, #FDF8F0 0%, #FBF4E8 46%, #F1E6D2 100%);
+  }
+  body[data-palette="cream"] .fill-gradient stop:first-child { stop-color: #E5424F; }
+  body[data-palette="cream"] .fill-gradient stop:last-child { stop-color: #C7202F; }
+  body[data-palette="cream"] .mark svg {
+    filter: drop-shadow(0 22px 36px rgba(120, 30, 40, 0.22));
+  }
+
+  body[data-palette="fold"] .fold { display: block; }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="bg"></div>
+    <div class="mark">
+      <svg viewBox="0 0 512 490" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="heart" class="fill-gradient" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stop-color="#FFFFFF" />
+            <stop offset="1" stop-color="#F4E9D8" />
+          </linearGradient>
+        </defs>
+        <clipPath id="heart-clip">
+          <path d="M241 87.1l15 20.7 15-20.7C296 52.5 336.2 32 378.9 32 452.4 32 512 91.6 512 165.1l0 2.6c0 112.2-139.9 242.5-212.9 298.2-12.4 9.4-27.6 14.1-43.1 14.1s-30.8-4.6-43.1-14.1C139.9 410.2 0 279.9 0 167.7l0-2.6C0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1z" />
+        </clipPath>
+        <path
+          fill="url(#heart)"
+          d="M241 87.1l15 20.7 15-20.7C296 52.5 336.2 32 378.9 32 452.4 32 512 91.6 512 165.1l0 2.6c0 112.2-139.9 242.5-212.9 298.2-12.4 9.4-27.6 14.1-43.1 14.1s-30.8-4.6-43.1-14.1C139.9 410.2 0 279.9 0 167.7l0-2.6C0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1z"
+        />
+        <!-- Pli diagonal : moitié basse-droite légèrement plus soutenue. -->
+        <g class="fold" clip-path="url(#heart-clip)">
+          <path d="M512 0 L512 490 L0 490 Z" fill="#33254A" opacity="0.09" />
+        </g>
+      </svg>
+    </div>
+  </div>
+  <script>
+    document.body.dataset.variant = location.hash.slice(1) || 'full';
+    document.body.dataset.palette =
+      new URLSearchParams(location.search).get('p') || 'fold';
+  </script>
+</body>
+</html>
